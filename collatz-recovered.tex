@@ -1,0 +1,462 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!50!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\allowdisplaybreaks
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathbb N}
+\newcommand{\od}{\operatorname{odd}}
+\newcommand{\vt}{v_2}
+\newcommand{\vthree}{v_3}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\bit}{\operatorname{bitlen}}
+\newcommand{\mc}{\mathcal C}
+\newcommand{\ssm}{\mathcal S}
+\title{Exact Tube-Exit Renewal and Partial Certificates for the Fair-Sign Collatz Chain\\[5pt]
+\large A source-recovery research note; the almost-sure absorption problem remains open}
+\author{\texttt{admin@cosmosgeek.org}\and \texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\renewcommand{\ttdefault}{\rmdefault}
+\setlength{\emergencystretch}{4em}
+\hypersetup{pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We preserve exact, independently checkable partial results for the random map that, at every step, independently chooses the odd part of $3n+1$ or $3n-1$ with probability $1/2$ each. The main exact result is a two-outcome first-exit kernel for both $2$-adic tubes around $\pm1$. For a tilted binary calculation measure with high-branch probability $q$, the number of consecutive tube excursions before reaching residues $3,5\pmod8$ has a geometric tail of parameter at most $q$, irrespective of arbitrarily deep direct cross-tube re-entries. This bounds excursion \emph{count}, not duration. A separate, uniform theorem for all starting integers of at least $500$ bits bounds the fourth-root contribution of paths with at most $0.3K$ high-branch selections by $10^{-4}$. We prove the exact arithmetic cylinder and crossing identities underlying these statements, record explicit deep-reentry and invalid-envelope families, and isolate a killed, capped-reward inequality whose all-bitlength proof would establish absorption. A companion reverse-flow criterion via summable adjoint supermeasures and an obstruction to fixed-modulus power-law corrections are included with complete proofs. The general absorption conjecture is \textbf{not proved}; finite tests, renewal excursion counts, and conditional Foster implications are not presented as its solution.
+\end{abstract}
+
+\noindent\textbf{Claim and provenance status.} The derivations in this note were recovered from the November 20, 2026, version-4 research master (through its \S25, with its \S26 replay procedures) and the supplied companion theorem. The companion's second, truncated statement was independently reconstructed and proved here; any additional companion example with an unavailable full witness is excluded. A standard-library checker accompanying the matching PDF and source reruns the stated finite tests and exact constant inequalities. No general all-state contraction, full supermeasure, independent human refereeing, or priority over earlier literature is claimed. The byline consists solely of contact emails; the AI contribution is disclosed at the end.
+
+\section{Precise model, attribution, and scope}
+
+For a positive integer $m$ put $\od(m)=m/2^{v_2(m)}$. On positive odd integers set
+\begin{equation}\label{eq:model}
+T_s(x)=\od(3x+s),\qquad s\in\{-1,+1\},\qquad
+\Prob(s_t=\pm1\mid s_1,\dots,s_{t-1})=\tfrac12.
+\end{equation}
+The resulting process $X_{t+1}=T_{s_{t+1}}(X_t)$ absorbs at $1$, because $T_{+}(1)=T_{-}(1)=1$. Alth\"ofer's Prize~0 asks precisely whether, for \emph{every} positive odd $n$,
+\begin{equation}\label{eq:prize}
+\Prob_n(\tau_1<\infty)=1,\qquad \tau_1=\inf\{t\ge0:X_t=1\}.
+\end{equation}
+The award is EUR~300 for a first valid proof by 31 December 2037 \cite{prize}. Statement \eqref{eq:prize} is \emph{unresolved} in this research.
+
+Doumas--Papanicolaou \cite{doumas} identify the $\pm1$ rule as natural but prove their recurrent-visits result for the \emph{four}-offset law $\{1,3,5,7\}$, each with probability $1/4$. All even residues modulo $8$ occur once among $3x+\{1,3,5,7\}$; their truncated valuations are therefore i.i.d. with probabilities $(1/2,1/4,1/4)$ on $(1,2,3)$ and mean $7/4>\log_2 3$. This is not the law of \eqref{eq:model}. The distinct 9 September 2026 $+7/+9$ certificate \cite{sevennine} alternates three deterministic $+7$ steps with one fair $+7/+9$ step, proving hitting below $100000$ via a finite phase-dependent modulus-$2^{26}$ drift certificate with adjusted valuation lower bound $203/128$. It proves no assertion for \eqref{eq:model}. Tao's first-passage transport theorem \cite{tao} concerns almost every \emph{initial integer} under the deterministic $+1$ map (logarithmic density), not all fixed starts of \eqref{eq:model}. None can be imported by postulating geometric or independent valuations in our process. These are comparisons of exact hypotheses, not claims that the elementary identities below have previously unknown priority.
+
+\begin{proposition}[Why a whole-vector independent geometric surrogate fails]\label{prop:TV}
+For each fixed odd starting $n$, let $\mathcal D_t=(D_1,\ldots,D_t)$ be the actual valuations of the first $t$ fair-sign steps. Let $\mathcal G_t$ consist of $t$ i.i.d. geometric valuations $\Prob(Y_i=d)=2^{-d}$ for $d\ge1$. Then
+\[
+ d_{\mathrm{TV}}(\mathcal D_t,\mathcal G_t)\ge1-\frac8t-2^{-t/2}.
+\]
+This excludes substitution of the \emph{entire} valuation vector in total variation, not necessarily coarse endpoint or first-passage transport estimates.
+\end{proposition}
+\begin{proof}
+The actual $t$-valuation vector is determined by one of just $2^t$ sign words, so its support $A_t$ has cardinality at most $2^t$. Under $\mathcal G_t$ the sum of the valuations has mean $2t$ and variance $2t$, hence Chebyshev gives $\Prob(\sum_iY_i<3t/2)\le8/t$. On the complementary event each fixed vector has geometric probability at most $2^{-3t/2}$, and so $\Prob(\mathcal G_t\in A_t)\le8/t+2^t2^{-3t/2}$. The total-variation lower bound follows by testing $A_t$.
+\end{proof}
+
+For each odd $x$, exactly one of $3x\pm1$ has $2$-adic valuation $1$, and the other has valuation at least $2$. Call their actual successors $L(x)$ and $H(x)$ (low/high halving); explicitly, the high sign is $+1$ for $x\equiv1\pmod4$ and $-1$ for $x\equiv3\pmod4$. Let $D_i=v_2(3X_{i-1}+s_i)$ and $B_i=\one\{\text{the high sign is chosen at time }i\}$. Under the original fair-sign model the $B_i$ are independent $\mathrm{Bernoulli}(1/2)$, by re-labelling the independent next sign \emph{after observing the current state}. The further halving bonuses
+\begin{equation}\label{eq:bonuses}
+e_i=D_i-1-B_i\ge0,\qquad S_t=\sum_{i=1}^tD_i=t+\sum_{i=1}^t B_i+\sum_{i=1}^t e_i
+\end{equation}
+are arithmetic and \emph{not} independent.
+
+\begin{lemma}[Finite descent and absorption--escape dichotomy]\label{lem:dichotomy}
+Every odd $x>1$ has a strictly descending choice path to $1$ of positive probability. For each fixed initial $n$, up to an event of probability zero, either the chain absorbs at $1$ or $X_t\to\infty$.
+\end{lemma}
+\begin{proof}
+At each $x>1$ choose the sign making $3x+s$ divisible by $4$. The next state satisfies $T_s(x)\le(3x+1)/4<x$ and $T_s(x)-1\le3(x-1)/4$. For any finite odd set $\{3,5,\ldots,M\}$, a common finite length $L$ suffices to reach $1$ by these favorable choices, with conditional chance at least $2^{-L}$ at each visit. If a nonabsorbed trajectory visits that set infinitely often, select visits separated by at least $L$ steps. Conditional survival of the first $j$ attempts is at most $(1-2^{-L})^j$. Take $j\to\infty$ and then the countable union over $M$. A nonabsorbed path therefore leaves every finite set eventually, i.e. tends to infinity.
+\end{proof}
+
+\section{Exact two-outcome first exit from both exceptional tubes}\label{sec:tube}
+
+For $q\in(0,1)$ temporarily change only the binary \emph{choice} law: choose the actual high sign with probability $q$ and the actual low sign with probability $1-q$ at each step. This is the sponsor's chain when $q=1/2$; later we also use $q=\rho$ as an exact algebraic calculation measure. Denote its law by $\Prob_q$. Define the core
+\[
+\mc=\{x>1:x\text{ odd},\ x\equiv3,5\pmod8\}.
+\]
+Every odd $x>1$ outside $\mc$ belongs to one of the disjoint tubes
+\[
+x=\sigma+2^r u,\qquad \sigma\in\{+1,-1\},\quad r\ge3,\quad u\ge1\text{ odd},
+\]
+where $\sigma$ is its unique $2$-adic center.
+
+\begin{theorem}[Exact first-tube exit kernel]\label{thm:kernel}
+Start at $x=\sigma+2^r u$, with $r\ge3$, and stop the first time the current tube has depth below $3$. Set $R=r-2$ and let $J$ be that number of steps. While in the tube the successive halving counts are exactly $1+B_i$, with fresh independent $B_i\sim\mathrm{Bernoulli}(q)$; hence
+\[
+J=\inf\Big\{j\ge1:\sum_{i=1}^j(1+B_i)\ge R\Big\}\le R,
+\qquad X_J=\sigma+2^k3^J u,\quad k\in\{1,2\}.
+\]
+For $j\ge1$ and with out-of-range binomial terms interpreted as zero, the joint laws are
+\begin{align}
+ p_{r,j,2}(q)&=\binom{j}{R-j}q^{R-j}(1-q)^{2j-R},\label{eq:k2}\\
+ p_{r,j,1}(q)&=\binom{j-1}{R-j}q^{R-j+1}(1-q)^{2j-R-1}.\label{eq:k1}
+\end{align}
+Only admissible nonnegative exponents in \eqref{eq:k2}--\eqref{eq:k1} are used. In particular,
+\begin{equation}\label{eq:exitcore}
+\Prob_q(k=2)=\frac{1-(-q)^{R+1}}{1+q}\ \ge\ 1-q,
+\end{equation}
+and every $k=2$ exit lands in $\mc$. All formulas hold for both signs of $\sigma$ and all positive odd $u$.
+\end{theorem}
+\begin{proof}
+For depth at least $3$, direct division shows that both successor differences from the same center are
+\[
+T_{\mathrm{low}}(x)-\sigma=3(x-\sigma)/2,\qquad
+T_{\mathrm{high}}(x)-\sigma=3(x-\sigma)/4.
+\]
+Thus the tube depth decreases by $1+B_i$, independently from one step to the next \emph{until this particular exit}; their law follows from fresh branch choices, not from averaging residues. Exit occurs when the accumulated decrement first reaches $R$, either exactly (leaving depth $2$) or with overshoot $1$ (leaving depth $1$). To leave depth $2$ after $j$ steps, precisely $R-j$ of the $j$ bits are high, giving \eqref{eq:k2}. To overshoot, the last increment must be $2$ and the first $j-1$ increments must sum to $R-1$, giving \eqref{eq:k1}.
+
+If $p_R$ is the probability of exact landing, $p_0=1$, $p_1=1-q$ and $p_R=(1-q)p_{R-1}+qp_{R-2}$. Its solution is \eqref{eq:exitcore}; the inequality follows by separating the parity of $R$. At depth $2$, the exit has form $\sigma+4\cdot(\mathrm{odd})$, which is $5$ modulo $8$ for $\sigma=1$ and $3$ modulo $8$ for $\sigma=-1$. 
+\end{proof}
+
+\begin{corollary}[Uniform geometric \emph{number} of excursions]\label{cor:geo}
+Starting at any odd $x>1$ under $\Prob_q$, let $N$ count consecutive completed tube excursions before first hitting $\mc$ (set $N=0$ when $x\in\mc$). Then
+\begin{equation}\label{eq:geometric}
+\Prob_q(N>m)\le q^m\quad(m\ge0),\qquad \E_q N\le\frac1{1-q}.
+\end{equation}
+The core is hit in finite time almost surely unless $1$ has already been reached. On a path that never absorbs at $1$, the core is visited infinitely often almost surely. On such a nonabsorbed path, high branches occur at core visits infinitely often almost surely, so the total extra-halving bonus $\sum_i e_i$ diverges (without any established linear lower rate). The bound \eqref{eq:geometric} does \emph{not} control the total duration of excursions or their accumulated growth.
+\end{corollary}
+\begin{proof}
+Each tube exit is a bounded stopping time after its entrance, by Theorem~\ref{thm:kernel}. If it does not reach the core, its exit depth is $1$ and it is in the opposite tube; otherwise it has reached the core. Conditional on the entire entrance history, the chance of another unsuccessful excursion is at most $q$ by \eqref{eq:exitcore}. Iterate only the resulting \emph{finite} conditional probabilities to obtain \eqref{eq:geometric}. In particular infinite consecutive excursions have probability zero. After every deterministic time, the same argument applies from its current state; a countable intersection implies recurring core visits on every nonabsorbed infinite trajectory, almost surely. No unbounded optional-stopping theorem is used. For the bonus assertion, take successive finite core-visit stopping times and note that the fresh high bit is Bernoulli($q$) there; conditional iteration makes the chance of fewer than infinitely many high-at-core choices zero. Every high step from the core has valuation at least $3$, hence bonus at least $1$.
+\end{proof}
+
+\begin{corollary}[Mean duration and distance drift at a bounded first exit]\label{cor:drift}
+For the original fair-sign law, start at $x=\sigma+2^r u$ with $r\ge L\ge3$, and stop on leaving the depth-$\ge L$ part of that tube. With $m=r-L+1$, the bounded exit time $\tau$ obeys
+\[
+\E\tau=\frac{2m}{3}+\frac29\bigl(1-(-1/2)^m\bigr),\qquad
+\E\log_2\frac{X_\tau-\sigma}{x-\sigma}
+=\left(\log_2 3-\frac32\right)\E\tau>0.
+\]
+This is positive expected logarithmic growth in \emph{distance from the center during a first visit}, not a claim of global positive drift or escape.
+\end{corollary}
+\begin{proof}
+The decrements are independent fair values $1,2$ until the bounded exit time $\tau\le m$. The recursion $g_m=1+(g_{m-1}+g_{m-2})/2$ with $g_0=g_{-1}=0$ has the displayed solution. The exact shadow identity $X_\tau-\sigma=3^\tau 2^{-\sum_{i\le\tau}D_i}(x-\sigma)$, and bounded Wald or a finite martingale sum, gives $\E\sum_{i\le\tau}D_i=3\E\tau/2$. Finally $\log_2 3>3/2$ because $9>8$.
+\end{proof}
+
+\section{Exact arithmetic re-entry and height gate}\label{sec:reentry}
+
+The $k=1$ exit in \eqref{eq:k1} produces $y=\sigma+2\cdot3^j u$. Its depth about the \emph{opposite} center is exactly
+\begin{equation}\label{eq:opposite}
+ v_2(y+\sigma)=1+v_2(3^ju+\sigma),\qquad
+v_2(y+\sigma)\ge D\iff u\equiv-\sigma3^{-j}\pmod{2^{D-1}}.
+\end{equation}
+For prescribed $j,D$ the congruence selects one odd residue class; it does \emph{not} assign probability $2^{-(D-1)}$ to a fixed integer $u$. If the initial $x=\sigma+2^r u$ has bitlength $K$, then for $r<K$
+\begin{equation}\label{eq:heightgate}
+1\le u\le 2^{K-r}-1.
+\end{equation}
+(The sole case $r=K$ is $x=2^K-1$, $\sigma=-1$, $u=1$.) Let $u_0(\sigma,j,D)$ be the least positive odd solution of \eqref{eq:opposite}. Combining \eqref{eq:k1}--\eqref{eq:heightgate} gives the exact start-uniform, \emph{first-exit} upper bound
+\begin{equation}\label{eq:firstgate}
+ \Prob_q(\text{first exit enters opposite depth}\ge D)
+ \le\sum_{j=1}^{r-2}p_{r,j,1}(q)\,
+ \one\{u_0(\sigma,j,D)\le2^{K-r}-1\},
+\end{equation}
+for $r<K$. This union may overcount incompatible $u$ values across different $j$; subsequent entrances cannot be treated as independent repeats.
+
+A concrete exact counterexample to geometric re-entry depth is
+\[
+97089\xrightarrow{-}145633\xrightarrow{+}109225\xrightarrow{+}81919,
+\]
+where the first tube begins at depth $6$ around $+1$, the third arrow is its exit, and the final state has $v_2(81919+1)=14$. More strongly, start at $1+64u$ and force the same signs, reaching $1+54u$ with probability $1/8$; for any prescribed $D$, choose positive odd $u$ with $27u\equiv-1\pmod{2^{D-1}}$ to make the opposite depth at least $D$.
+
+The hardest previously recorded direct re-entry uses
+\begin{equation}\label{eq:CRT}
+ r=20,\quad j=13,\quad u=29328293,\quad
+ n=1+2^{20}u=30752944160769\quad(K=45).
+\end{equation}
+For the \emph{original} fair-sign law the first tube exits at that time with $k=1$ with probability
+\[
+ p_{20,13,1}(1/2)=\binom{12}{5}2^{-13}
+ =\frac{99}{1024};
+\]
+its output is $93517544161279$ with opposite depth $30$. The count $\binom{12}{5}=792$ represents different actual fair-sign histories, not one forced word. Thus first-reentry depth cannot be charged by an unjustified Haar measure.
+
+There are also one-step deep entrances from \emph{shallow} states:
+\begin{equation}\label{eq:shallow}
+T_+(5+2^K)=1+3\cdot2^{K-4},\quad
+T_-(2^K-5)=-1+3\cdot2^{K-4}\qquad(K\ge5).
+\end{equation}
+For arbitrarily large even $r$ and odd $r$, respectively, the genuine integer families
+\begin{equation}\label{eq:preimages}
+ n_r^+=\frac{2^{r+1}+1}{3}\ (r\text{ even}),\qquad
+ n_r^-=\frac{2^{r+1}-1}{3}\ (r\text{ odd})
+\end{equation}
+have bitlength $r$. Their \emph{one-halving} branches enter $1+2^r$ and $2^r-1$, respectively, while their at-least-two-halving branches reach $1$ directly with valuation $r+1$. These identities are useful replay witnesses; they do not imply nonabsorption.
+
+\section{A uniform theorem for infinitely many starting integers}\label{sec:tail}
+
+The next theorem concerns the most growth-prone part of the \emph{actual} fair-sign law. It is uniform over all starting integer heights, but deliberately leaves the central binomial population untreated.
+
+\begin{lemma}[Exact affine word and fractional-moment error]\label{lem:affine}
+For any realized $t$ signs and valuations, with $S_0=0$,
+\begin{equation}\label{eq:word}
+ 2^{S_t}X_t=3^t n+\sum_{i=1}^t s_i3^{t-i}2^{S_{i-1}}.
+\end{equation}
+For $0<p\le1$, any event $A$ determined by the first $t$ steps, and
+$h_p=(2^{-p}+2^{-2p})/2$, $a_p=3^p h_p$,
+\begin{equation}\label{eq:affineerror}
+\frac{\E_n[X_t^p;A]}{n^p}
+\le 3^{pt}\E_n[2^{-pS_t};A]
+ +\frac{h_p}{n^p}\sum_{j=0}^{t-1} a_p^j.
+\end{equation}
+For $p=1/4$ and $t=K=\bit(n)$, the second term is at most
+$K(9/10)^{K-1}$, uniformly in odd $K$-bit $n$.
+\end{lemma}
+\begin{proof}
+Induction from $2^{D_i}X_i=3X_{i-1}+s_i$ gives \eqref{eq:word}. Since all states are positive and $|s_i|=1$, divide by $2^{S_t}$, bound the signed sum by its absolute terms, and use $(\sum u_i)^p\le\sum u_i^p$ for $u_i\ge0$. At every state, one sign has valuation $1$ and the other at least $2$, so
+$\E[2^{-pD_i}\mid X_{i-1}]\le h_p$. Repeated conditional expectation of each \emph{actual} suffix bounds its contribution by $h_p a_p^{t-i}$; drop $\one_A$ only from the nonnegative error terms. This proves \eqref{eq:affineerror} with no independence assumption on the $D_i$.
+
+For $p=1/4$, direct rational fourth-power comparisons give $h_p<1$, $a_p<51/50$, $2^{1/4}>1189/1000$, and $(51/50)/(1189/1000)<9/10$. Since $n\ge2^{K-1}$, each of the $K$ error terms is bounded by $(9/10)^{K-1}$. The accompanying checker performs these exact rational comparisons.
+\end{proof}
+
+\begin{theorem}[Uniform low-high-bit contribution at every large height]\label{thm:tail}
+Let $K=\bit(n)=\lceil\log_2n\rceil$ for odd $n>1$, and let $B_K$ count the actual one-step choices having at least two halvings during the first $K$ steps. For \emph{every} positive odd $n$ with $K\ge500$,
+\begin{equation}\label{eq:tail}
+\frac{\E_n\big[X_K^{1/4};\ B_K\le3K/10\big]}{n^{1/4}}
+\le (K+1)2^{-9K/200}+K(9/10)^{K-1}<10^{-4}.
+\end{equation}
+This controls an infinite family of starts and sign histories, not the full fourth-root moment.
+\end{theorem}
+\begin{proof}
+The low/high recoding is an adapted bijection of independent fair signs, so $B_K\sim\mathrm{Bin}(K,1/2)$ exactly, despite dependence of all additional valuations. On the event in \eqref{eq:tail}, $S_K\ge K+B_K$. Apply Lemma~\ref{lem:affine} to obtain
+\begin{equation}\label{eq:tailraw}
+\frac{\E_n[X_K^{1/4};B_K\le3K/10]}{n^{1/4}}
+\le (3/2)^{K/4}2^{-K}
+\sum_{j\le\lfloor3K/10\rfloor}\binom Kj 2^{-j/4}
+ +K(9/10)^{K-1}.
+\end{equation}
+The standard entropy bound $\binom Kj\le2^{K H_2(j/K)}$ and monotonicity of $H_2(x)-x/4$ for $x\in[0,3/10]$ bound the first term by $(K+1)2^{-\kappa K}$, where
+\begin{equation}\label{eq:kappa}
+\kappa=\frac{53}{40}-\log_2 10
+ +\frac1{20}\log_2 3+\frac7{10}\log_2 7>\frac9{200}.
+\end{equation}
+The final inequality is \emph{exactly equivalent} to the integer check
+$2^{256}3^{10}7^{140}>10^{200}$. For $K\ge500$, the first upper-bound summand decreases, using $2^{9/200}>101/100$ and $(K+2)/(K+1)<101/100$. At $K=500$, $\sqrt2>7/5$ gives
+$501\cdot2^{-22.5}<501\cdot5/(7\cdot2^{22})<9/100000$.
+The second term also decreases for $K\ge500$, and at $500$ is smaller than $1/100000$ by the exact comparison $500\cdot9^{499}\cdot100000<10^{499}$. Their sum is below $1/10000$. No finite search in $n$ occurs in this proof.
+\end{proof}
+
+\section{Exact tilted reward recursion and the missing sufficient bound}\label{sec:KC3}
+
+Write
+\[
+z=2^{-1/4},\qquad \rho=\frac{z}{1+z},\qquad
+h=\frac{z+z^2}{2},\qquad a=3^{1/4}h>1.
+\]
+For any actual binary word $B_1,\dots,B_K$, reconstruct the genuine signs and extra valuations $e_i$ from \eqref{eq:bonuses}. Algebraic reweighting of the $2^K$ equally likely fair words (\emph{not} a new claim about valuations) gives the \emph{exact} identity
+\begin{equation}\label{eq:tilt}
+3^{K/4}\E_n[2^{-S_K/4}]
+ =a^K\E_{\rho,n}[z^{E_K}],\qquad E_K=\sum_{i=1}^K e_i.
+\end{equation}
+The product law $\Prob_\rho(B_i=1)=\rho$ makes only the \emph{chosen bits} independent. Thus a sufficient but \emph{unproved} original fourth-root premise is an all-height bound $\sup_{\bit(n)=K}a^K\E_{\rho,n}z^{E_K}\le q_0<1$ eventually; Lemma~\ref{lem:affine} would then give a uniform full-moment contraction.
+
+For a stronger computational majorant useful \emph{after killing at absorption}, cap each high-branch bonus at $3$. This cap is determined by the finite congruence formula
+\begin{align}\label{eq:mod32}
+e^{[3]}(x)&=\min(v_2(3x+s_H(x))-2,3)\\
+&=\one_{x\equiv3,5\ (8)}+\one_{x\equiv5,11\ (16)}+
+\one_{x\equiv11,21\ (32)}.\nonumber
+\end{align}
+Define
+\[
+F_t(x)=\E_{\rho,x}\Big[z^{\sum_{i=1}^tB_i e^{[3]}(X_{i-1})};\ \tau_1>t\Big],
+\qquad F_0(x)=\one_{x>1},\quad F_t(1)=0.
+\]
+The \emph{exact} infinite-integer, finite-reward recurrence is
+\begin{equation}\label{eq:recursion}
+F_t(x)=(1-\rho)F_{t-1}(L(x))+
+ \rho z^{e^{[3]}(x)}F_{t-1}(H(x)),\qquad x>1.
+\end{equation}
+The weights are determined modulo $32$, but the successors $L(x),H(x)$ must be retained as actual positive integers. Within any tube, rewards vanish before exit; Theorem~\ref{thm:kernel} therefore gives the independently useful exact compressed renewal
+\begin{equation}\label{eq:compressed}
+F_t(\sigma+2^r u)=\Prob_\rho(J>t)+
+\sum_{j=1}^{\min(t,r-2)}\sum_{k=1}^2
+p_{r,j,k}(\rho)F_{t-j}(\sigma+2^k3^j u).
+\end{equation}
+The boundary $F_0(x)=\one_{x>1}$ and killing at $1$ are essential; the excursion count alone does not bound the duration in \eqref{eq:compressed}.
+
+\begin{theorem}[Conditional killed adaptive-block criterion; \emph{not} a prize proof]\label{thm:foster}
+Let $t(x)$ be any positive finite integer for each odd $x>1$. If for some $p>0$, $q_0<1$, and finite $M$,
+\begin{equation}\label{eq:blocked}
+\E_x[X_{t(x)}^p;\tau_1>t(x)]\le q_0x^p\quad\text{for every odd }x>M,
+\end{equation}
+then \eqref{eq:prize} holds. In particular, it would suffice to prove the \emph{unresolved} all-bitlength inequality
+\begin{equation}\label{eq:KC3}
+\boxed{\limsup_{K\to\infty}\ \sup_{\substack{n\ \mathrm{odd}\\ 2^{K-1}\le n<2^K}} a^K F_K(n)<1.}
+\end{equation}
+No source or checker in this package proves \eqref{eq:KC3}.
+\end{theorem}
+\begin{proof}
+For \eqref{eq:blocked}, embed the original Markov chain at the successive \emph{finite} state-dependent block times $H_0=0$, $H_{j+1}=H_j+t(X_{H_j})$ before absorption (put $t(1)=1$). They are increasing finite stopping times, $H_j\ge j$. Stop the embedded chain when it first enters the finite odd set $\{1,3,\dots,M\}$, and let $W_j$ be $\E[X_{H_j}^p]$ restricted to embedded states still outside that set. Conditioning at each finite block boundary and using \eqref{eq:blocked} yields $W_j\le q_0^j n^p$. Therefore the probability of never reaching the finite set is zero. From every point in that set Lemma~\ref{lem:dichotomy} supplies one common positive-probability bounded-length descent attempt. After a failed attempt, the embedded-chain argument forces a return to the finite set from the resulting state; repeated independent-coin conditional attempts force absorption. No upper bound on $t(x)$ or unbounded-time optional-stopping equality is used.
+
+For the claimed implication of \eqref{eq:KC3}, use \eqref{eq:affineerror} with the \emph{killed} event $\{\tau_1>K\}$, reweight its homogeneous term by \eqref{eq:tilt}, and use $E_K\ge\sum_i B_i e^{[3]}(X_{i-1})$. For $K=\bit(n)$,
+\begin{equation}\label{eq:killedbound}
+\frac{\E_n[X_K^{1/4};\tau_1>K]}{n^{1/4}}
+\le a^K F_K(n)+K(9/10)^{K-1}.
+\end{equation}
+If \eqref{eq:KC3} holds, the right side is below one common $q_0<1$ for all sufficiently large $K$, since the additive term tends uniformly to zero. This is exactly \eqref{eq:blocked} with $p=1/4$ and $t(n)=\bit(n)$. The missing work is \emph{the premise \eqref{eq:KC3}}, not any optional-stopping passage.
+\end{proof}
+
+\begin{proposition}[Why a non-killed fixed cap is insufficient]\label{prop:caps}
+For every fixed bonus cap $c\ge0$, the non-killed upper envelope
+$a^r\E_{\rho,n}[z^{\sum_{i=1}^r\min(e_i,c)}]$
+can be unbounded over genuine $r$-bit initial integers, even though no failure of the original fourth-root contraction follows.
+\end{proposition}
+\begin{proof}
+Use either family \eqref{eq:preimages}, with parity of $r$ matched. On its first high branch (probability $\rho$) the process reaches $1$ with bonus $r-1$; every later bonus at absorbing $1$ is zero. Consequently the displayed quantity is at least $a^r\rho z^{\min(r-1,c)}\ge a^r\rho z^c\to\infty$. Since $a>1$, this is a genuine infinite-family failure of the \emph{non-killed capped majorant}, not a counterexample to \eqref{eq:prize} or to \eqref{eq:KC3}. The corresponding killed weight discards that branch.
+\end{proof}
+
+\section{Further exact consequences and standard stopped kernels}
+
+\begin{proposition}[Necessary core occupation on an escaping fair-sign trajectory]\label{prop:occupation}
+Almost surely on the event $X_t\to\infty$, for each fixed $m\ge3$,
+\begin{equation}\label{eq:occupation}
+\limsup_{t\to\infty}\frac1t\sum_{i=0}^{t-1}
+\sum_{\ell=3}^m\one\{v_2(3X_i+s_H(X_i))\ge\ell\}
+\le 2\log_2 3-3=0.1699250014\ldots.
+\end{equation}
+In particular an escaping path has upper asymptotic density of core visits at most $0.169926$ and lower asymptotic tube residence at least $0.830074$. This is \emph{necessary}, not a proof of escape probability zero.
+\end{proposition}
+\begin{proof}
+The exact one-step logarithm telescopes to
+\[
+\log_2X_t=\log_2 n+t(\log_2 3-1)-\sum_{i=1}^t B_i-\sum_{i=1}^t e_i
++\sum_{i=1}^t\log_2\left(1+\frac{s_i}{3X_{i-1}}\right).
+\]
+The last summand has Ces\`aro mean zero on escape, since $X_i\to\infty$. The fresh high bits obey $t^{-1}\sum B_i\to1/2$ almost surely. Nonnegativity of $\log_2X_t$ then forces
+$\limsup_t t^{-1}\sum e_i\le\log_2 3-3/2$. Write
+$e_i=B_i\sum_{\ell\ge3}\one\{v_2(3X_{i-1}+s_H(X_{i-1}))\ge\ell\}$.
+For fixed $m$ the predictable weight $w_i=\sum_{\ell=3}^m\one\{\cdots\}$ is bounded by $m-2$. The martingale $\sum_{i\le t}(B_i-1/2)w_i$ has bounded increments, so its ratio to $t$ tends to zero a.s. by Azuma--Hoeffding and Borel--Cantelli. Since $\sum e_i\ge\sum B_iw_i$, the result follows. When $m=3$, the weight is exactly the indicator of core $\mc$.
+\end{proof}
+
+\begin{proposition}[Exact finite real-size crossing kernel]\label{prop:cross}
+For even $R>n\ge3$, kill the original fair-sign chain upon hitting $1$ or reaching $[R,\infty)$. Let $Q_R$ be its transition matrix on odd $z\in(1,R)$ and $G_R=\sum_{t\ge0}Q_R^t$ its killed Green matrix. Every upward exit uses one halving. For each odd $y\in[R,3R/2)$ with $3\nmid y$, there is exactly one predecessor candidate
+$z(y)=(2y-s(y))/3$, where $s(y)\in\{\pm1\}$ is selected by $s(y)\equiv2y\pmod3$. The exact entrance mass is
+\begin{equation}\label{eq:cross}
+e_R^{(n)}(y)=\begin{cases}\frac12G_R(n,z(y)),&z(y)\in(1,R),\\0,&\text{otherwise.}\end{cases}
+\end{equation}
+Writing $p_R(n)=\Prob_n(\text{hit }[R,\infty)\text{ before }1)$,
+\begin{equation}\label{eq:greenbridge}
+p_R(n)=\sum_y e_R^{(n)}(y),\qquad
+\frac{p_{2R}(n)}{p_R(n)}=\sum_y\frac{e_R^{(n)}(y)}{p_R(n)}p_{2R}(y)
+\end{equation}
+whenever $p_R(n)>0$. These are exact identities, not an upper bound on the probability of escape.
+\end{proposition}
+\begin{proof}
+On a finite interior every state has a positive-probability decreasing path to $1$ in a common bounded number of steps, so the hitting time is finite a.s., and the Green series converges. If $d\ge2$, the candidate upward move from $z<R$ is at most $(3z+1)/4<R$; only $d=1$ can leave above. The congruence $3z+s=2y$ selects the unique sign and predecessor whenever $3\nmid y$. Summing the expected visits to $z(y)$ and multiplying by the actual sign probability $1/2$ gives \eqref{eq:cross}. Summing exits and applying the strong Markov property at the almost surely finite upper-exit time gives \eqref{eq:greenbridge}.
+\end{proof}
+
+The missing quantitative assertion in \eqref{eq:greenbridge} is an \emph{entrance-weighted} bound below $1$ at successive scales (or decay of upper-band Green occupation). Its pointwise worst-entrance replacement is false because a deep tube near $R+1$ can have upward-crossing probability arbitrarily close to one. These first-passage identities have the standard status of finite absorbing Markov-chain resolvents; no new probability theorem is claimed from them.
+
+\section{Finite-state drift obstruction}\label{sec:drift}
+
+\begin{theorem}[Sharp depth/residue correction limit]\label{thm:nodrift}
+Fix $B\ge1$. Let $h(x)=H(v_2(x-1),v_2(x+1),x\bmod 2^B)$ for $x>1$, where $H$ is any finite real function, with no boundedness or linearity hypothesis. If for all sufficiently large odd $x$
+\begin{equation}\label{eq:corrected}
+\E[D_1+h(x)-h(X_1)\mid X_0=x]\ge c,
+\end{equation}
+then $c\le3/2$. Equality is attained by $h\equiv0$. Even permitting an \emph{arbitrary bounded} function $h$ of the full integer $x$ cannot force a uniform constant $c>3/2$. Thus this class of single-step logarithmic Foster corrections cannot reach the required threshold $\log_2 3>3/2$.
+\end{theorem}
+\begin{proof}
+Assume $c=3/2+\eta$ with $\eta>0$ and put $a_K=h(1+2^K)$, for $K$ large. The exact two transitions remain near $+1$ at depths $K-1,K-2$, with valuations $1,2$. Their residues modulo $2^B$ agree, so \eqref{eq:corrected} forces
+$a_K\ge(a_{K-1}+a_{K-2})/2+\eta$.
+Comparison with $\ell_K=2\eta K/3+C$ yields $a_K\to\infty$. Now put $b_K=5+2^K$. Its depths, and so $h(b_K)$, are fixed as $K$ varies; the minus successor has fixed depth data, while the plus successor is $1+3\cdot2^{K-4}$, with corrected value $a_{K-4}$. Its adjusted expected halving count is $5/2+h(b_K)-(a_{K-4}+h(T_-(b_K)))/2\to-\infty$, contradicting \eqref{eq:corrected}.
+
+For a \emph{bounded} arbitrary $h$, fix a horizon $t$ and take $1+2^K$ with $K>2t$ so the first $t$ steps always remain in the $+1$ tube, all sufficiently large. Their halving counts are i.i.d. $\{1,2\}$, mean $3/2$. Telescoping the asserted bound over $t$ steps gives $ct\le3t/2+2\lVert h\rVert_\infty$. Let $t\to\infty$. Finally, $\E[\log_2 X_1-\log_2 x]=\log_2 3+\frac12\log_2(1-1/(9x^2))-\E D_1$, so an everywhere nonpositive large-state drift for $\log_2 x+h(x)$ would require \eqref{eq:corrected} with some $c>3/2$, which was just ruled out.
+\end{proof}
+
+\section{Companion reverse-flow criterion and an exact obstruction}\label{sec:reverse}
+
+This is a separate, \emph{conditional} Markov-chain route. Its subinvariant-measure implication is standard in spirit and does not claim construction of the required measure. The companion excerpt supplied a statement/proof of the implication; the separable arithmetic no-go below has been reconstructed and checked independently because the supplied second excerpt was incomplete.
+
+Fix $M\ge3$ and let $\ssm_M=\{x>M:x\text{ positive odd},\ 3\nmid x\}$. Define $P_M$ by restricting the \emph{original} $1/2,1/2$ transition kernel to $\ssm_M$; a move outside is killed.
+
+\begin{theorem}[Summable adjoint supermeasure suffices]\label{thm:adjoint}
+Suppose $\mu:\ssm_M\to(0,\infty)$ satisfies
+\begin{equation}\label{eq:adjoint}
+ \sum_{x\in\ssm_M}\mu(x)<\infty,
+ \qquad (\mu P_M)(y)\le\mu(y)\quad\text{for all }y\in\ssm_M.
+\end{equation}
+Then the original fair-sign chain reaches $1$ almost surely from \emph{every} positive odd initial state.
+\end{theorem}
+\begin{proof}
+For $x\in\ssm_M$, pointwise $\delta_x\le\mu/\mu(x)$; by positivity and \eqref{eq:adjoint},
+$\delta_xP_M^t\le\mu P_M^t/\mu(x)\le\mu/\mu(x)$ for every finite $t$. Thus, uniformly in $t$, its surviving probability of lying outside any finite $F\subset\ssm_M$ is at most $\epsilon_F=\mu(\ssm_M\setminus F)/\mu(x)\to0$ as $F$ exhausts the countable space.
+
+From each $z\in F$, a descending sign path exits $\ssm_M$ in a common finite number $L$ of steps with conditional probability at least $p>0$. If $a_t=\Prob_x(\text{not yet killed by }t)$, splitting at time $t$ into $F$ and its complement yields
+$a_{t+L}\le(1-p)a_t+p\epsilon_F$. Taking $t\to\infty$, $\lim_ta_t\le\epsilon_F$; then exhaust $F$ to show killing occurs a.s. Every transition from an odd state is coprime to $3$, so when starting inside $\ssm_M$ the first exit from $\ssm_M$ is necessarily into $\{x\le M\}$, not a spurious multiple of $3$. A state divisible by $3$ initially enters $\ssm_M$ or $\{x\le M\}$ after one move. Therefore all starts hit the finite set of odd integers $\le M$ a.s. From each visit to that set, Lemma~\ref{lem:dichotomy} gives a common positive chance of absorption in a bounded number of steps. After a failed attempt, hitting the same finite set again is a.s.; conditional iteration forces ultimate absorption.
+\end{proof}
+
+For $y\in\ssm_M$ every candidate incoming predecessor is, for $d\ge1$,
+\begin{equation}\label{eq:predecessor}
+ x_d(y)=\frac{2^d y-\varepsilon_d(y)}{3},\qquad
+ \varepsilon_d(y)\in\{\pm1\},\quad
+ \varepsilon_d(y)\equiv2^dy\pmod3.
+\end{equation}
+It is odd when integral, and the valuation of $3x_d+\varepsilon_d$ is \emph{exactly} $d$ because $y$ is odd. Restrict to $x_d(y)\in\ssm_M$. Then \eqref{eq:adjoint} is the exact pointwise inequality
+\begin{equation}\label{eq:adjointsums}
+\mu(y)\ge\frac12\sum_{d\ge1:\ x_d(y)\in\ssm_M}\mu(x_d(y)).
+\end{equation}
+No incoming $y$ is divisible by $3$, and the coefficient of \emph{each} actual predecessor edge is exactly $1/2$ (including multiplicities if two edges meet the same state).
+
+\begin{theorem}[Fixed-modulus $3$-adic power-law corrections cannot be supermeasures]\label{thm:noadj}
+Fix any $s>0$ and integer modulus $Q\ge1$. Let $A$ be a strictly positive function on residue classes modulo $Q$ and $f:\N\to(0,\infty)$ any positive function. On $\ssm_M$ set
+\begin{equation}\label{eq:ansatz}
+\mu(x)=x^{-s}A(x\bmod Q)f(v_3(x^2-1)).
+\end{equation}
+For \emph{no} $M\ge3$ does \eqref{eq:ansatz} satisfy $\mu P_M\le\mu$ everywhere on $\ssm_M$. This conclusion does not even require summability. It excludes this particular separable ansatz, not all summable adjoint supermeasures.
+\end{theorem}
+\begin{proof}
+Write $h=v_2(Q)$, $Q=2^hQ_0$ with $Q_0$ odd, and $v=v_3(Q)$. For $k$ sufficiently large set
+$y_k=1+2Q3^k\in\ssm_M$. Two \emph{actual} incoming predecessors from \eqref{eq:predecessor} are
+\[
+x_{k,1}=1+4Q3^{k-1},\qquad x_{k,2}=1+8Q3^{k-1}.
+\]
+They too belong to $\ssm_M$. All three are $1\pmod Q$; their $v_3(x^2-1)$ values are, respectively, $k+v$ for $y_k$ and $k+v-1$ for both predecessors. Therefore \eqref{eq:adjointsums} forces
+\begin{equation}\label{eq:forcegrow}
+ f(k+v)\ge C_k f(k+v-1),\quad
+ C_k=\frac12\left[\left(\frac{y_k}{x_{k,1}}\right)^s+
+\left(\frac{y_k}{x_{k,2}}\right)^s\right]
+ \longrightarrow\frac{(3/2)^s+(3/4)^s}{2}\ge(9/8)^{s/2}>1.
+\end{equation}
+Thus for some $c_s>1$, $f(k+v)\ge c_sf(k+v-1)$ for every sufficiently large $k$; so $f(k+v)$ grows at least exponentially in $k$.
+
+On the other hand there is a genuine path of \emph{exactly $h+1$ one-halving transitions} from $y_k$ to
+\[
+ z_k=2+Q_0\,3^{k+h+1}.
+\]
+For the first $h$ steps take the minus sign, reducing the binary depth around $+1$ from $h+1$ to $1$; at state $1+2Q_0 3^{k+h}$ take the plus sign, whose valuation is $1$. The entire path has original probability $2^{-(h+1)}$, and all its states lie in $\ssm_M$ for large $k$. Yet $v_3(z_k^2-1)=1$, while $v_3(y_k^2-1)=k+v$. The assumed adjoint inequality implies $\mu P_M^{h+1}\le\mu$, and the one path into $z_k$ gives
+\[
+ z_k^{-s}A(z_k\bmod Q)f(1)\ge
+ 2^{-(h+1)}y_k^{-s}A(1\bmod Q)f(k+v).
+\]
+The ratio $y_k/z_k$ is bounded for fixed $Q$, and the positive function $A$ has finite maximum/minimum on fixed finite residue classes. It follows that $f(k+v)$ is \emph{bounded} above independently of $k$, contradicting \eqref{eq:forcegrow}. The argument works for any $s>0$ and any fixed $Q$.
+\end{proof}
+
+\section{Verified finite scope, outstanding implications, and disposition}
+
+The accompanying \texttt{collatz\_replay.py} uses the Python standard library only. Its default checks use independent rational arithmetic for \eqref{eq:k2}--\eqref{eq:exitcore} at depths $3\le r\le20$ and $q\in\{1/2,2/5,3/7\}$, the congruence reward \eqref{eq:mod32} for odd $3\le x\le8191$, the deep preimage and CRT witnesses, and all strict integer inequalities in the infinite-height proof. It independently enumerates \emph{all} $4095$ odd original fair-sign starts $3\le n\le8191$ through $K=\bit(n)$ using the exact transition $T_{\pm}$ and outward-rounded integer fourth roots at scale $10^7$. Each has a rigorous upper moment ratio $<9/10$; the worst certified ratio is
+\begin{equation}\label{eq:4095}
+\frac{283343433}{314878336}<\frac9{10}\qquad\text{at }n=15.
+\end{equation}
+The owner/coordinator's separate outward-rounded audit over the same $4095$ starts reported maximum conservative ratio $0.899850876$ at $15$, with a different rounding scale; it is retained as a distinct control rather than silently replacing \eqref{eq:4095}. The version-4 master additionally recorded an exact $32767$-start audit through $65535$ (its own outward-root scale); that larger table is not needed to establish any of the infinite theorems and is not claimed rerun here. Optional \texttt{--controls} checks eleven actual positive integers, including $2^{40}\pm1$, $2^{40}\pm5$, both low-preimage families, $2^{80}\pm1$ and \eqref{eq:CRT}, against a \emph{finite} killed cap-three upper rational $<19/20$. These do not prove \eqref{eq:KC3}.
+
+\noindent\textbf{Surviving proved contributions.} The exact tube exit distribution and geometric excursion-\emph{count} law (Theorem~\ref{thm:kernel}, Corollary~\ref{cor:geo}), arbitrary-depth direct opposite-tube witnesses and feasibility gate, every-large-bitlength rare-growth theorem (Theorem~\ref{thm:tail}), precise finite-residue obstruction (Theorem~\ref{thm:nodrift}), and fixed-modulus adjoint obstruction (Theorem~\ref{thm:noadj}) have proofs or integer certificates here. The paths-versus-escape dichotomy, finite Green crossing identities, adaptive-block Foster bridge, and adjoint-supermeasure bridge are elementary standard Markov-chain implications included to make the open logical gap explicit; they are \emph{not claimed as novel}.
+
+\noindent\textbf{Unresolved sufficient inequalities.} Neither the original all-large-state fourth-root contraction, the uncapped tilted bound $\sup_{\bit(n)=K}a^K\E_{\rho,n}z^{E_K}<q_0<1$, nor the killed capped-three criterion \eqref{eq:KC3} has been proved. The tube count estimate cannot be converted to total tube duration or weighted core occupation; the $45$-bit CRT example defeats a uniform-residue assumption. No positive summable $\mu$ meeting \eqref{eq:adjoint} has been constructed. The no-go statements rule out particular sufficient-certificate formats, not the underlying absorption conjecture. Any purported universal proof requires new evidence and independent adversarial refereeing. No publication or submission is performed by this note.
+
+\paragraph{AI-use and source-recovery disclosure.}
+OpenAI ChatGPT was used extensively in the prior research sessions and in this recovery for proposing and exploring identities, symbolic calculations, proof reconstruction, code design, checking, literature comparison and LaTeX drafting. The accompanying Python checker was assembled and executed for this reconstruction. Claims are limited to the displayed arguments and executable checks; computational agreement is not formal proof, and no independent external mathematical referee is represented as having approved the manuscript. The two contact-email bylines are the only personal identification provided.
+
+\begin{thebibliography}{9}
+\bibitem{prize} Ingo Alth\"ofer, \emph{Collatz Prizes}, Prize 0 (updated 7 September 2026), \url{https://althofer.de/collatz-prizes.html}. Accessed 11 December 2026.
+\bibitem{doumas} A. V. Doumas and V. G. Papanicolaou, \emph{A randomized version of the Collatz $3x+1$ problem}, \emph{Statistics \& Probability Letters} \textbf{109} (2016), 39--44; preprint \url{https://arxiv.org/abs/1503.03658}, DOI: \href{https://doi.org/10.1016/j.spl.2015.10.017}{10.1016/j.spl.2015.10.017}.
+\bibitem{sevennine} \emph{Almost-sure descent for a four-step stochastic Collatz system: offsets seven and nine; three deterministic steps, then one random step}, 9 September 2026, \url{https://althofer.de/collatz_7_7_7_random.pdf}, especially Theorem 1 and Proposition 3.
+\bibitem{tao} Terence Tao, \emph{Almost all orbits of the Collatz map attain almost bounded values}, \emph{Forum of Mathematics, Pi} \textbf{10} (2022), e12, DOI: \href{https://doi.org/10.1017/fmp.2022.8}{10.1017/fmp.2022.8}; updated preprint \url{https://arxiv.org/abs/1909.03562}.
+\end{thebibliography}
+\end{document}
